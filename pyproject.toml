@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dupe-finder"
+version = "0.1.0"
+description = "Find duplicate files by content, fast, and free up space safely"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Martins Oyedele" }]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/oyedelemartins480-lab/dupe-finder"
+
+[project.scripts]
+dupes = "dupe_finder.cli:main"
+
+[tool.setuptools]
+packages = ["dupe_finder"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
