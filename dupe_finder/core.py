@@ -19,12 +19,14 @@ class Stats:
     bytes_read: int = 0
 
 
-def walk(roots: Iterable[Path], min_size: int, stats: Stats) -> Iterator[tuple[Path, int]]:
+def walk(roots: Iterable[Path], min_size: int, stats: Stats, exclude: Path | None = None) -> Iterator[tuple[Path, int]]:
     seen: set[tuple[int, int]] = set()
     for root in roots:
         for folder, _, names in os.walk(root):
             for name in names:
                 path = Path(folder, name)
+                if exclude and path.resolve().is_relative_to(exclude.resolve()):
+                    continue
                 try:
                     info = path.lstat()
                 except OSError:
@@ -69,11 +71,12 @@ def _regroup(groups: Iterable[list[Path]], key: Callable[[Path], str | None]) ->
     return out
 
 
-def find_duplicates(roots: Iterable[Path], min_size: int = 1, stats: Stats | None = None) -> list[list[Path]]:
+def find_duplicates(roots: Iterable[Path], min_size: int = 1, stats: Stats | None = None,
+                    exclude: Path | None = None) -> list[list[Path]]:
     """Groups of identical files, biggest waste first. Oldest file first in each group."""
     stats = stats or Stats()
     by_size = defaultdict(list)
-    for path, size in walk(roots, min_size, stats):
+    for path, size in walk(roots, min_size, stats, exclude):
         by_size[size].append(path)
 
     small = [g for size, g in by_size.items() if len(g) > 1 and size <= HEAD]

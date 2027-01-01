@@ -32,7 +32,7 @@ def main(argv: list[str] | None = None) -> int:
             ap.error(f"{folder} is not a folder")
 
     stats = Stats()
-    groups = find_duplicates(args.folders, max(1, int(args.min_kb * 1024)), stats)
+    groups = find_duplicates(args.folders, max(1, int(args.min_kb * 1024)), stats, args.move_to)
     wasted = sum(g[0].stat().st_size * (len(g) - 1) for g in groups)
 
     if args.json:
