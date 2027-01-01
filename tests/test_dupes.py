@@ -65,3 +65,12 @@ def test_move_to_keeps_one_copy_and_all_names(tmp_path):
 
 def test_human():
     assert [human(n) for n in (5, 2048, 3 * 1024**2)] == ["5 B", "2.0 KB", "3.0 MB"]
+
+
+def test_files_already_moved_aside_are_ignored(tmp_path):
+    aside = tmp_path / "aside"
+    aside.mkdir()
+    (aside / "a").write_text("same")
+    (tmp_path / "a").write_text("same")
+    assert main([str(tmp_path), "--move-to", str(aside)]) == 0
+    assert (tmp_path / "a").exists()
